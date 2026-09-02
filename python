@@ -1,0 +1,30 @@
+import os
+
+# pyright: reportMissingImports=false
+from flask import Flask, jsonify, render_template_string, request  # type: ignore[reportMissingImports]
+
+app = Flask(__name__)
+
+DISPATCHES = [
+    {
+        "id": "DSP-101",
+        "rider": "John Doe",
+        "status": "In Transit",
+        "destination": "Nairobi CBD",
+    },
+    {
+        "id": "DSP-102",
+        "rider": "Jane Smith",
+        "status": "Pending",
+        "destination": "Westlands",
+    },
+    {
+        "id": "DSP-103",
+        "rider": "Alex K.",
+        "status": "Delivered",
+        "destination": "Kilimani",
+    },
+]
+
+
+
