@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rider Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; background-color: #f4f6f8; }
+        h1 { color: #333; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #ddd; }
+        th { background-color: #007bff; color: white; }
+        .status { font-weight: bold; padding: 4px 8px; border-radius: 4px; }
+        .In-Transit { background-color: #ffeba2; color: #856404; }
+        .Pending { background-color: #e2e3e5; color: #383d41; }
+        .Delivered { background-color: #d4edda; color: #155724; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Rider Dispatch Dashboard (FastAPI)</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Dispatch ID</th>
+                    <th>Rider</th>
+                    <th>Destination</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="dispatch-rows">
+            </tbody>
+        </table>
+    </div>
+    <script>
+        fetch('/api/dispatches')
+            .then(response => response.json())
+            .then(result => {
+                const tbody = document.getElementById('dispatch-rows');
+                result.data.forEach(item => {
+                    const statusClass = item.status.replace(/\s+/g, '-');
+                    const row = `<tr>
+                        <td>${item.id}</td>
+                        <td>${item.rider}</td>
+                        <td>${item.destination}</td>
+                        <td><span class="status ${statusClass}">${item.status}</span></td>
+                    </tr>`;
+                    tbody.innerHTML += row;
+                });
+            });
+    </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>JS Rider Dashboard</title>
+  <style>
+    body { font-family: sans-serif; margin: 30px; background: #f8f9fa; }
+    .container { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+    th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; }
+    th { background: #007bff; color: #fff; }
+    .badge { padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; }
+    .In-Transit { background: #fff3cd; color: #856404; }
+    .Pending { background: #e2e3e5; color: #383d41; }
+    .Delivered { background: #d4edda; color: #155724; }
+    button { padding: 6px 12px; background: #28a745; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Active Rider Dispatches</h2>
+  <button id="refreshBtn">Refresh Data</button>
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Rider</th>
+        <th>Destination</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="dispatchTableBody"></tbody>
+  </table>
+</div>
+
+<script>
+  const API_URL = '/api/dispatches';
+
+  async function loadDashboard() {
+    try {
+      const response = await fetch(API_URL);
+      const result = await response.json();
+      
+      const tbody = document.getElementById('dispatchTableBody');
+      tbody.innerHTML = '';
+
+      result.data.forEach(item => {
+        const row = document.createElement('tr');
+        const statusClass = item.status.replace(/\s+/g, '-');
+        
+        row.innerHTML = `
+          <td>${item.id}</td>
+          <td>${item.rider}</td>
+          <td>${item.destination}</td>
+          <td><span class="badge ${statusClass}">${item.status}</span></td>
+        `;
+        tbody.appendChild(row);
+      });
+    } catch (err) {
+      console.error('Failed to fetch dispatches:', err);
+    }
+  }
+
+  document.getElementById('refreshBtn').addEventListener('click', loadDashboard);
+  
+  // Initial Load
+  loadDashboard();
+</script>
+
+</body>
+</html>
